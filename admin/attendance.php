@@ -138,10 +138,21 @@ if ($selected_class_id) {
             color: #fff !important;
         }
 
+        .sidebar .nav-link:hover:not(.active) {
+            background-color: #e9ecef;
+            color: #000;
+        }
+
         .sidebar-header {
             padding: 1rem 0;
             border-bottom: 1px solid #eee;
             margin-bottom: 1.5rem;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 0;
+            min-height: 100vh;
         }
 
         .main-content {
@@ -204,20 +215,51 @@ if ($selected_class_id) {
 
 <body>
 
-    <nav class="sidebar">
+   <nav class="sidebar">
         <div class="sidebar-header d-flex align-items-center">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSA75b7P393wl1JIL45_VZ7MqQyZau1j9wT2Q&s" alt="Logo" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;" class="me-2">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSA75b7P393wl1JIL45_VZ7MqQyZau1j9wT2Q&s"
+                alt="Logo" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;" class="me-2">
             <span class="fs-5 fw-bold">Apex Academy</span>
         </div>
+
         <ul class="nav flex-column" id="sidebarNav">
-            <li class="nav-item"><a class="nav-link" href="index.php"><i class="bi bi-grid-fill me-3"></i> Dashboard</a></li>
-            <li class="nav-item"><a class="nav-link" href="teacher.php"><i class="bi bi-person-video2 me-3"></i> Manage Teachers</a></li>
-            <li class="nav-item"><a class="nav-link" href="student.php"><i class="bi bi-people-fill me-3"></i> Manage Students</a></li>
-            <li class="nav-item"><a class="nav-link" href="attendance.php"><i class="bi bi-card-checklist me-3"></i> Attendance</a></li>
-            <li class="nav-item"><a class="nav-link" href="score.php"><i class="bi bi-pencil-square me-3"></i> Scores</a></li>
-            <li class="nav-item"><a class="nav-link" href="report.php"><i class="bi bi-bar-chart-line-fill me-3"></i> View Reports</a></li>
-            <li class="nav-item"><a class="nav-link" href="setting.php"><i class="bi bi-gear-fill me-3"></i> Settings</a></li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php">
+                    <i class="bi bi-grid-fill me-3"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="teacher.php">
+                    <i class="bi bi-person-video2 me-3"></i> Manage Teachers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="student.php">
+                    <i class="bi bi-people-fill me-3"></i> Manage Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="attendance.php">
+                    <i class="bi bi-card-checklist me-3"></i> Attendance
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="score.php">
+                    <i class="bi bi-pencil-square me-3"></i> Scores
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="report.php">
+                    <i class="bi bi-bar-chart-line-fill me-3"></i> View Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="setting.php">
+                    <i class="bi bi-gear-fill me-3"></i> Settings
+                </a>
+            </li>
         </ul>
+
         <hr class="my-4">
 
         <ul class="nav flex-column">
@@ -236,21 +278,21 @@ if ($selected_class_id) {
 
         <div class="container-fluid px-4">
             <nav class="admin-navbar d-flex justify-content-between align-items-center">
-            <div class="search-box input-group w-50">
-                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-start-0" placeholder="Search...">
-            </div>
+                <div class="search-box input-group w-50">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Search...">
+                </div>
 
-            <div class="dropdown">
-                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle me-2"></i> Admin
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <!-- <li><a class="dropdown-item" href="profile.php">Profile</a></li> -->
-                    <li><a class="dropdown-item" href="setting.php">Settings</a></li>
-                </ul>
-            </div>
-        </nav>
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-2"></i> Admin
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <!-- <li><a class="dropdown-item" href="profile.php">Profile</a></li> -->
+                        <li><a class="dropdown-item" href="setting.php">Settings</a></li>
+                    </ul>
+                </div>
+            </nav>
             <?php if ($message != ""): ?>
                 <div class="alert alert-<?= $message_type ?> alert-dismissible fade show"><?= $message ?></div>
             <?php endif; ?>
@@ -391,8 +433,6 @@ if ($selected_class_id) {
             document.getElementById('edit_classroom_name').value = name;
             document.getElementById('edit_teacher_id').value = teacherId;
             document.getElementById('edit_subject_name').value = subject;
-
-            // This triggers the modal to show
             var myModal = new bootstrap.Modal(document.getElementById('editClassModal'));
             myModal.show();
         }
@@ -403,6 +443,19 @@ if ($selected_class_id) {
             var myModal = new bootstrap.Modal(document.getElementById('quickAddStudentModal'));
             myModal.show();
         }
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname.split('/').pop() || 'index.php';
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+
+            navLinks.forEach(link => {
+                const linkHref = link.getAttribute('href');
+                link.classList.remove('active');
+
+                if (linkHref === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
     </script>
 </body>
 

@@ -2,21 +2,31 @@
 include '../db.php';
 
 $emailError = "";
-//  INSERT
+
+// INSERT
 if (isset($_POST['BtnSave'])) {
     $name = $_POST['namet'];
     $gender = $_POST['gendert'];
     $email = $_POST['emailt'];
     $age = $_POST['aget'];
     $address = $_POST['addresst'];
+    $password = "Teacher@123"; // Password 
+    $role = 0; // 0 = Staff/Teacher
 
-    // Check  email
-    $check = $conn->query("SELECT * FROM data_teacher WHERE email='$email'");
+    // Check email
+    $check = $conn->query("SELECT * FROM data_role WHERE email='$email'");
     if ($check->num_rows > 0) {
-        $emailError = "This email already exists!";
+        $emailError = "This email already exists in system roles!";
     } else {
-        $conn->query("INSERT INTO data_teacher (name, gender, email, age, address)
-                      VALUES ('$name','$gender','$email','$age','$address')");
+        // data_role Login
+        $sql_role = "INSERT INTO data_role (name, gender, email, password, role) 
+                     VALUES ('$name', '$gender', '$email', '$password', '$role')";
+        
+        if ($conn->query($sql_role)) {
+            //  data_teacher
+            $conn->query("INSERT INTO data_teacher (name, gender, email, age, address)
+                          VALUES ('$name', '$gender', '$email', '$age', '$address')");
+        }
     }
 }
 
@@ -29,21 +39,31 @@ if (isset($_POST['BtnUpdate'])) {
     $age = $_POST['aget'];
     $address = $_POST['addresst'];
 
+    //  Update
+    $old_data = $conn->query("SELECT email FROM data_teacher WHERE id=$id")->fetch_assoc();
+    $old_email = $old_data['email'];
 
-    $check = $conn->query("SELECT * FROM data_teacher WHERE email='$email' AND id<>$id");
+    $check = $conn->query("SELECT * FROM data_role WHERE email='$email' AND email<>'$old_email'");
     if ($check->num_rows > 0) {
         $emailError = "This email already exists!";
     } else {
-        $conn->query("UPDATE data_teacher
-                      SET name='$name', gender='$gender', email='$email', age='$age', address='$address'
-                      WHERE id=$id");
+        //  Update  data_role 
+        $conn->query("UPDATE data_role SET name='$name', gender='$gender', email='$email' WHERE email='$old_email'");
+        
+        //  Update  data_teacher
+        $conn->query("UPDATE data_teacher SET age='$age', address='$address' WHERE email='$email'");
     }
 }
 
 // DELETE
 if (isset($_GET['delete'])) {
     $id = $_GET['delete'];
-    $conn->query("DELETE FROM data_teacher WHERE id=$id");
+    $data = $conn->query("SELECT email FROM data_teacher WHERE id=$id")->fetch_assoc();
+    if ($data) {
+        $email = $data['email'];
+        //  ON DELETE CASCADE
+        $conn->query("DELETE FROM data_role WHERE email='$email'");
+    }
 }
 ?>
 

@@ -197,7 +197,7 @@ if ($selected_class_id) {
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
-                                <tr><th>Roll</th><th>Name</th><th class="text-center">Present</th><th class="text-center">Absent</th><th class="text-center">Leave</th><th>Remarks</th></tr>
+                                <tr><th>Roll</th><th>Name</th><th class="text-center">Present</th><th class="text-center">Absent</th><th class="text-center">Late</th><th>Remarks</th></tr>
                             </thead>
                             <tbody>
                                 <?php if(empty($students)): ?>
@@ -209,7 +209,7 @@ if ($selected_class_id) {
                                     <td class="fw-bold"><?= $s['name'] ?></td>
                                     <td class="text-center"><input type="radio" name="status[<?= $s['id'] ?>]" value="Present" checked></td>
                                     <td class="text-center"><input type="radio" name="status[<?= $s['id'] ?>]" value="Absent"></td>
-                                    <td class="text-center"><input type="radio" name="status[<?= $s['id'] ?>]" value="Leave"></td>
+                                    <td class="text-center"><input type="radio" name="status[<?= $s['id'] ?>]" value="Late"></td>
                                     <td><input type="text" name="remarks[<?= $s['id'] ?>]" class="form-control form-control-sm"></td>
                                 </tr>
                                 <?php endforeach; ?>
@@ -306,7 +306,6 @@ if ($selected_class_id) {
             }
         });
         
-        // Auto-hide alert after 5 seconds
         setTimeout(() => {
             const alert = document.querySelector('.alert');
             if (alert) {

@@ -129,7 +129,7 @@ body { background-color: var(--light-bg); min-height: 100vh; }
                                 <th>Gender</th>
                                 <th>Age</th>
                                 <th>Address</th>
-                                <th class="text-center">Actions</th>
+                                <!-- <th class="text-center">Actions</th> -->
                             </tr>
                         </thead>
                         <tbody>
@@ -143,14 +143,7 @@ body { background-color: var(--light-bg); min-height: 100vh; }
                                 <td><?= $row['gender'] ?></td>
                                 <td><?= $row['age'] ?></td>
                                 <td><?= $row['address'] ?></td>
-                                <td class="text-center">
-                                    <button class="btn btn-sm btn-outline-primary me-1"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#edit<?= $row['id'] ?>"><i class="bi bi-pencil"></i></button>
-                                    <a href="?delete=<?= $row['id'] ?>"
-                                       onclick="return confirm('Unenroll this student?')"
-                                       class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
-                                </td>
+                                
                             </tr>
 
                             <!-- EDIT MODAL -->

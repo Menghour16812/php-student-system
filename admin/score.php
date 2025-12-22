@@ -1,12 +1,10 @@
 <?php 
 require_once "../db.php"; 
 
-//  GRADE CALCULATION 
+// GRADE CALCULATION 
 function calculateGrade($total) {
     if ($total <= 0) return 'F';
-    
     $percentage = ($total / 400) * 100;
-
     if ($percentage >= 90) return 'A';
     if ($percentage >= 80) return 'B';
     if ($percentage >= 70) return 'C';
@@ -15,71 +13,43 @@ function calculateGrade($total) {
     return 'F';
 }
 
-// SAVE
+// SAVE & UPDATE logic using data_scores table
 if (isset($_POST['update_scores'])) {
     $student_name = mysqli_real_escape_string($conn, $_POST['student_name']);
     $class_name = mysqli_real_escape_string($conn, $_POST['class_name']);
     
-    $math = isset($_POST['math']) ? (int)$_POST['math'] : 0;
-    $science = isset($_POST['science']) ? (int)$_POST['science'] : 0;
-    $english = isset($_POST['english']) ? (int)$_POST['english'] : 0;
-    $khmer = isset($_POST['khmer']) ? (int)$_POST['khmer'] : 0;
+    $math = (int)$_POST['math'];
+    $science = (int)$_POST['science'];
+    $english = (int)$_POST['english'];
+    $khmer = (int)$_POST['khmer'];
     
     $total = $math + $science + $english + $khmer;
     $grade = calculateGrade($total); 
 
-    $description = "Class: $class_name | Math: $math | Science: $science | English: $english | Khmer: $khmer | Total: $total | Grade: $grade";
-    $created_at = date('Y-m-d H:i:s');
 
-    $check = mysqli_query($conn, "SELECT id FROM data_reports WHERE title='$student_name' AND description LIKE 'Class: $class_name |%'");
+    $check = mysqli_query($conn, "SELECT id FROM data_scores WHERE student_name='$student_name' AND class_name='$class_name'");
     
     if(mysqli_num_rows($check) > 0) {
-        $row = mysqli_fetch_assoc($check);
-        $id = $row['id'];
-        $sql = "UPDATE data_reports SET description='$description' WHERE id='$id'";
+        $sql = "UPDATE data_scores SET math=$math, science=$science, english=$english, khmer=$khmer, total=$total, grade='$grade' 
+                WHERE student_name='$student_name' AND class_name='$class_name'";
     } else {
-        $sql = "INSERT INTO data_reports (title, description, created_at) VALUES ('$student_name', '$description', '$created_at')";
+        $sql = "INSERT INTO data_scores (student_name, class_name, math, science, english, khmer, total, grade) 
+                VALUES ('$student_name', '$class_name', $math, $science, $english, $khmer, $total, '$grade')";
     }
     mysqli_query($conn, $sql);
     
-    // click Save
     header("Location: score.php?view_class=" . urlencode($class_name));
     exit();
 }
 
-// DATA PARSING 
-$result = mysqli_query($conn, "SELECT * FROM data_reports ORDER BY title ASC");
 
-function parseScores($desc) {
-    preg_match('/Class:\s*(.*?)\s*\|/', $desc, $class);
-    preg_match('/Math:\s*(\d+)/', $desc, $m);
-    preg_match('/Science:\s*(\d+)/', $desc, $s);
-    preg_match('/English:\s*(\d+)/', $desc, $e);
-    preg_match('/Khmer:\s*(\d+)/', $desc, $k);
-    preg_match('/Total:\s*(\d+)/', $desc, $t);
-    preg_match('/Grade:\s*([A-F])/', $desc, $g);
-    
-    return [
-        'class'   => $class[1] ?? 'N/A',
-        'math'    => $m[1] ?? 0,
-        'science' => $s[1] ?? 0,
-        'english' => $e[1] ?? 0,
-        'khmer'   => $k[1] ?? 0,
-        'total'   => $t[1] ?? 0,
-        'grade'   => $g[1] ?? 'F'
-    ];
-}
+$class_list = mysqli_query($conn, "SELECT DISTINCT classroom FROM data_student WHERE classroom IS NOT NULL AND classroom != ''");
 
-$groups = [];
-while($row = mysqli_fetch_assoc($result)) {
-    $details = parseScores($row['description']);
-    $class_key = $details['class'];
-    if (!isset($groups[$class_key])) {
-        $groups[$class_key] = ['class' => $class_key, 'students' => []];
-    }
-    if($row['title'] !== "Initialize") {
-        $groups[$class_key]['students'][$row['title']] = $details;
-    }
+
+$score_data = [];
+$fetch_scores = mysqli_query($conn, "SELECT * FROM data_scores");
+while($s_row = mysqli_fetch_assoc($fetch_scores)) {
+    $score_data[$s_row['class_name']][$s_row['student_name']] = $s_row;
 }
 
 $view_class = $_GET['view_class'] ?? null;
